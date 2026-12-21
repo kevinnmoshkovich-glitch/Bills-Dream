@@ -61,6 +61,15 @@ try:
 except Exception as e:
     check("with_support did not raise", False, f"{type(e).__name__}: {e}")
 
+print("\ndivision order: best record first, whatever order the source sends")
+import refresh as _refresh
+_d = _refresh.rank_division([{"abbr": "DAL", "w": 5, "l": 9, "t": 0, "confSeed": 12, "divRank": 1}, {"abbr": "PHI", "w": 4, "l": 10, "t": 0, "confSeed": 16, "divRank": 2},
+                             {"abbr": "NYG", "w": 8, "l": 5, "t": 1, "confSeed": 3, "divRank": 3}, {"abbr": "WSH", "w": 6, "l": 7, "t": 1, "confSeed": 10, "divRank": 4}])
+check("the club with the best record is first", [r["abbr"] for r in _d] == ["NYG", "WSH", "DAL", "PHI"], [r["abbr"] for r in _d])
+check("divRank follows the new order", [r["divRank"] for r in _d] == [1, 2, 3, 4])
+_d = _refresh.rank_division([{"abbr": "AAA", "w": 7, "l": 7, "t": 0, "confSeed": 9}, {"abbr": "BBB", "w": 7, "l": 7, "t": 0, "confSeed": 6}])
+check("level on record, the league's seed decides", [r["abbr"] for r in _d] == ["BBB", "AAA"])
+
 print("\nplayoff race: the played-out seasons")
 import os, playoffs
 _snap = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "snapshots", "latest.json")))
