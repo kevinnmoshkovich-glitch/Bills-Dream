@@ -123,6 +123,23 @@ def fetch_predictors(game_ids):
         return {eid: p for eid, p in ex.map(one, game_ids) if p}
 
 
+def rank_division(rows):
+    """A division's clubs best first, with divRank 1-4 to match.
+
+    The source does not promise an order: on 12/15/2026 the home page showed Miami (1-12) first and Buffalo (11-2)
+    second, and on 12/21 the Giants (8-5-1) third behind two clubs with losing records, because divRank was simply
+    the position in the list as it arrived. Order by winning percentage (a tie is half a win), and where that is
+    level by the league's own conference seed, which already carries its tiebreakers."""
+    def key(r):
+        played = r["w"] + r["l"] + r["t"]
+        pct = (r["w"] + 0.5 * r["t"]) / played if played else 0.0
+        return (-pct, r.get("confSeed") or 99, r.get("abbr") or "")
+    rows = sorted(rows, key=key)
+    for i, r in enumerate(rows, 1):
+        r["divRank"] = i
+    return rows
+
+
 def fetch_standings():
     """All 32 clubs grouped by division.
 
@@ -158,7 +175,7 @@ def fetch_standings():
                 })
                 conf_of[ab] = cname
             if rows:
-                divs[div.get("name")] = rows
+                divs[div.get("name")] = rank_division(rows)
     return divs, conf_of
 
 
