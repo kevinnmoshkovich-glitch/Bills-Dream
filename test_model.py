@@ -98,6 +98,11 @@ check("a club that cannot be caught in its division is officially in", off.get(m
 check("nobody is called out while it can still get there", all(v[0] != "out" for v in off.values()), off)
 off3, _ = playoffs.official({"divisions": {"x": [{"abbr": "BBB", "clinch": "e"}, {"abbr": "CCC", "clinch": "x"}]}}, m2)
 check("the league's own letters are honoured", off3[m2.ix["BBB"]][0] == "out" and off3[m2.ix["CCC"]][0] == "in")
+check("an eliminated club is moved out of the seven and the next club moves up",
+      playoffs._honour([0, 1, 2, 3, 4, 5, 6, 7, 8], {6}, set()) == [0, 1, 2, 3, 4, 5, 7, 8, 6])
+check("a clinched club outside the seven takes the last place not already clinched",
+      playoffs._honour([0, 1, 2, 3, 4, 5, 6, 7, 8], set(), {6, 8}) == [0, 1, 2, 3, 4, 8, 6, 5, 7])
+check("with no letters the order is untouched", playoffs._honour([3, 1, 2], set(), set()) == [3, 1, 2])
 real_off, _ = playoffs.official(_snap, lg)
 sim_all = playoffs.simulate(_snap, runs=2000)
 check("no club marked officially out ever got in when the season was played out",

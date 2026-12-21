@@ -205,6 +205,30 @@ def current(lg):
     return Season(lg, lg.w, lg.l, lg.dw, lg.dl, lg.cw, lg.cl, [])
 
 
+def _letters(snap, lg):
+    """club number -> "in" | "out", from the league's own clinch letters only."""
+    out = {}
+    for rows in (snap.get("divisions") or {}).values():
+        for r in rows:
+            c = str(r.get("clinch") or "").strip().lower()[:1]
+            if c in _LETTER_SIDE and r.get("abbr") in lg.ix:
+                out[lg.ix[r["abbr"]]] = _LETTER_SIDE[c]
+    return out
+_LETTER_SIDE = {"x": "in", "y": "in", "z": "in", "*": "in", "e": "out"}
+
+
+def _honour(order, dead, sure):
+    """A conference's finishing order with the league's letters applied: an eliminated club is never in the top seven
+    (the next club moves up), and a clinched club is never outside it (it takes the last place held by a club that has
+    not clinched). The order is otherwise untouched."""
+    order = [i for i in order if i not in dead] + [i for i in order if i in dead]
+    for i in [i for i in order[SPOTS:] if i in sure]:
+        spot = next((k for k in range(SPOTS - 1, -1, -1) if order[k] not in sure), None)
+        if spot is None: break
+        order.remove(i); bumped = order[spot]; order[spot] = i; order.insert(SPOTS, bumped)
+    return order
+
+
 def simulate(snap, runs=RUNS, seed=None):
     lg = League(snap)
     rng = random.Random(seed if seed is not None else str(snap.get("builtAt", ""))[:10])
@@ -218,6 +242,11 @@ def simulate(snap, runs=RUNS, seed=None):
     g_home = [0] * len(lg.left)
     g_made = [[[0] * n, [0] * n] for _ in lg.left]      # [home won][club], [away won][club]
     left = lg.left
+    # The league's own letters outrank this model's tiebreakers. The NFL breaks deep ties with steps this file does not
+    # carry (strength of victory, strength of schedule, points), so a played-out season could seat a club the league
+    # has already eliminated, or drop one it has already clinched. 12/15/2026: Atlanta, marked "e", got in 2 runs of 2,000.
+    marks = _letters(snap, lg)
+    dead = {i for i, v in marks.items() if v == "out"}; sure = {i for i, v in marks.items() if v == "in"}
     for _ in range(runs):
         w = lg.w[:]; l = lg.l[:]; dw = lg.dw[:]; dl = lg.dl[:]; cw = lg.cw[:]; cl = lg.cl[:]
         res = []; outcome = []
@@ -232,6 +261,11 @@ def simulate(snap, runs=RUNS, seed=None):
         inn = [False] * n
         for conf in ("AFC", "NFC"):
             order, winners = s.seed(conf)
+            if dead or sure:
+                # an eliminated club cannot be a division winner either: its best-placed division mate is, and a
+                # division winner is always in the seven
+                winners = [i if i not in dead else next((j for j in order if j not in dead and j != i and lg.div[j] == lg.div[i] and lg.conf[j] == lg.conf[i]), i) for i in winners]
+                order = _honour(order, dead, sure | {i for i in winners if i not in dead})
             for pos, i in enumerate(order):
                 seeds[i][pos + 1] += 1
                 if pos < SPOTS: made[i] += 1; inn[i] = True
