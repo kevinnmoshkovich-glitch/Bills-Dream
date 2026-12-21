@@ -723,6 +723,10 @@
 "name": "Jayden Reed",
 "pos": "WR"
 },
+"4362477": {
+"name": "Derius Davis",
+"pos": "WR"
+},
 "4362478": {
 "name": "Emari Demercado",
 "pos": "RB"
@@ -803,9 +807,17 @@
 "name": "James Cook III",
 "pos": "RB"
 },
+"4379769": {
+"name": "Qadir Ismail",
+"pos": "TE"
+},
 "4382466": {
 "name": "Jalen Nailor",
 "pos": "WR"
+},
+"4383429": {
+"name": "Jacob Saylors",
+"pos": "RB"
 },
 "4384852": {
 "name": "Dohnte Meyers",
@@ -873,6 +885,10 @@
 },
 "4427095": {
 "name": "DeMario Douglas",
+"pos": "WR"
+},
+"4427278": {
+"name": "Xavier Gipson",
 "pos": "WR"
 },
 "4427366": {
@@ -1103,6 +1119,10 @@
 "name": "Eli Stowers",
 "pos": "TE"
 },
+"4431588": {
+"name": "Ja'Tavion Sanders",
+"pos": "TE"
+},
 "4431611": {
 "name": "Caleb Williams",
 "pos": "QB"
@@ -1174,6 +1194,10 @@
 "4567750": {
 "name": "Emeka Egbuka",
 "pos": "WR"
+},
+"4568024": {
+"name": "Josh Williams",
+"pos": "RB"
 },
 "4568490": {
 "name": "RJ Harvey",
@@ -1650,6 +1674,10 @@
 "4887558": {
 "name": "Emanuel Wilson",
 "pos": "RB"
+},
+"4889929": {
+"name": "Quinn Ewers",
+"pos": "QB"
 },
 "4890973": {
 "name": "Ashton Jeanty",
